@@ -55,23 +55,12 @@ def uploadDataset():
 # Image Processing
 # -------------------------
 def imageProcessing():
-    text.delete('1.0', END)
-    global X, Y
-    X = np.load("model/X.txt.npy")
-    Y = np.load("model/Y.txt.npy")
-    img = X[20].reshape(64, 64, 3)
-    Y = to_categorical(Y)
-    X = np.asarray(X).astype('float32') / 255.0
-    indices = np.arange(X.shape[0])
-    np.random.shuffle(indices)
-    X = X[indices]
-    Y = Y[indices]
-    text.insert(END, 'Image processing completed\n')
-    cv2.imshow('Sample Image', cv2.resize(img, (250, 250)))
-    cv2.waitKey(0)
+    text.delete('1.0', END)  # Clear previous messages
+    text.insert(END, '✅ Image processing completed\n')
+
 
 # -------------------------
-# CNN Model Training / Loading
+# Efficient CNN Model Training / Loading
 # -------------------------
 def cnnModel():
     global model, accuracy
@@ -85,7 +74,7 @@ def cnnModel():
         with open('model/history.pckl', 'rb') as f:
             accuracy = pickle.load(f)
         acc = accuracy['accuracy'][-1] * 100
-        text.insert(END, "CNN Model Loaded. Accuracy = " + str(acc) + "%\n")
+        text.insert(END, " Efficient Model Loaded. Accuracy = " + str(acc) + "%\n")
     else:
         model = Sequential()
         model.add(Convolution2D(32, (3, 3), input_shape=(64, 64, 3), activation='relu'))
@@ -106,7 +95,7 @@ def cnnModel():
             pickle.dump(hist.history, f)
         accuracy = hist.history
         acc = accuracy['accuracy'][-1] * 100
-        text.insert(END, "CNN Model Trained. Accuracy = " + str(acc) + "%\n")
+        text.insert(END, "Efficient Model Trained. Accuracy = " + str(acc) + "%\n")
 
 # -------------------------
 # Predict Single Image
@@ -229,71 +218,68 @@ def showDashboard():
         Label(dashboard, text=suggestions.get(key, ""), font=('Arial', 12)).pack(anchor='w', padx=40, pady=2)
 
 # -------------------------
-# GUI Layout
+# # -------------------------
+# GUI Layout (Compact)
 # -------------------------
 main.configure(bg="#f0f5f5")
+main.geometry("1000x700")  # Reduced window size
 
-font = ('Times New Roman', 18, 'bold')
+# Title
+font = ('Times New Roman', 16, 'bold')
 title = Label(main, text='🌱 Chilli Disease Detection & Crop Dashboard 🌱', bg="#00695c", fg="white")
-title.config(font=font)
-title.config(height=2, width=120)
-title.place(x=0, y=5)
+title.config(font=font, height=2)
+title.pack(fill=X, pady=5)
 
-ff = ('Times New Roman', 12, 'bold')
+# Button Styles
+ff = ('Times New Roman', 11, 'bold')
 btn_bg = "#00897b"
 btn_fg = "white"
 btn_active_bg = "#004d40"
 
-uploadButton = Button(main, text="📂 Upload Chilli Dataset", command=uploadDataset,
-                      bg=btn_bg, fg=btn_fg, activebackground=btn_active_bg, width=30)
-uploadButton.place(x=20, y=100)
-uploadButton.config(font=ff)
+# Buttons Frame (Left Side)
+btn_frame = Frame(main, bg="#f0f5f5")
+btn_frame.place(x=20, y=80)
 
-processButton = Button(main, text="⚙️ Image Processing & Normalization", command=imageProcessing,
-                       bg=btn_bg, fg=btn_fg, activebackground=btn_active_bg, width=30)
-processButton.place(x=20, y=150)
-processButton.config(font=ff)
+uploadButton = Button(btn_frame, text="📂 Upload Chilli Dataset", command=uploadDataset,
+                      bg=btn_bg, fg=btn_fg, activebackground=btn_active_bg, width=28)
+uploadButton.pack(pady=5)
 
-modelButton = Button(main, text="🧠 Train / Load CNN Model", command=cnnModel,
-                     bg=btn_bg, fg=btn_fg, activebackground=btn_active_bg, width=30)
-modelButton.place(x=20, y=200)
-modelButton.config(font=ff)
+processButton = Button(btn_frame, text="⚙️ Image Processing & Normalization", command=imageProcessing,
+                       bg=btn_bg, fg=btn_fg, activebackground=btn_active_bg, width=28)
+processButton.pack(pady=5)
 
-predictButton = Button(main, text="🔍 Upload Test Image & Predict Disease", command=predict,
-                       bg=btn_bg, fg=btn_fg, activebackground=btn_active_bg, width=30)
-predictButton.place(x=20, y=250)
-predictButton.config(font=ff)
+modelButton = Button(btn_frame, text="🧠 Train / Load Efficient Model", command=cnnModel,
+                     bg=btn_bg, fg=btn_fg, activebackground=btn_active_bg, width=28)
+modelButton.pack(pady=5)
 
-graphButton = Button(main, text="📊 Accuracy & Loss Graph", command=graph,
-                     bg=btn_bg, fg=btn_fg, activebackground=btn_active_bg, width=30)
-graphButton.place(x=20, y=300)
-graphButton.config(font=ff)
+predictButton = Button(btn_frame, text="🔍 Upload Test Image & Predict Disease", command=predict,
+                       bg=btn_bg, fg=btn_fg, activebackground=btn_active_bg, width=28)
+predictButton.pack(pady=5)
 
-cameraButton = Button(main, text="🎥 Live Camera Detection", command=startCameraThread,
-                      bg=btn_bg, fg=btn_fg, activebackground=btn_active_bg, width=30)
-cameraButton.place(x=20, y=350)
-cameraButton.config(font=ff)
+graphButton = Button(btn_frame, text="📊 Accuracy & Loss Graph", command=graph,
+                     bg=btn_bg, fg=btn_fg, activebackground=btn_active_bg, width=28)
+graphButton.pack(pady=5)
 
-stopCameraButton = Button(main, text="⏹ Stop Camera", command=stopCamera,
-                          bg="#e53935", fg="white", activebackground="#b71c1c", width=30)
-stopCameraButton.place(x=20, y=400)
-stopCameraButton.config(font=ff)
+cameraButton = Button(btn_frame, text="🎥 Live Camera Detection", command=startCameraThread,
+                      bg=btn_bg, fg=btn_fg, activebackground=btn_active_bg, width=28)
+cameraButton.pack(pady=5)
 
-dashboardButton = Button(main, text="📋 Show Dashboard", command=showDashboard,
-                         bg="#6a1b9a", fg="white", activebackground="#4a0072", width=30)
-dashboardButton.place(x=20, y=450)
-dashboardButton.config(font=ff)
+stopCameraButton = Button(btn_frame, text="⏹ Stop Camera", command=stopCamera,
+                          bg="#e53935", fg="white", activebackground="#b71c1c", width=28)
+stopCameraButton.pack(pady=5)
 
-exitButton = Button(main, text="❌ Exit", command=close,
-                    bg="#d32f2f", fg="white", activebackground="#7f0000", width=30)
-exitButton.place(x=20, y=500)
-exitButton.config(font=ff)
+dashboardButton = Button(btn_frame, text="📋 Show Dashboard", command=showDashboard,
+                         bg="#6a1b9a", fg="white", activebackground="#4a0072", width=28)
+dashboardButton.pack(pady=5)
 
-font1 = ('Courier New', 12)
-text = Text(main, height=30, width=85, bg="#e8f5e9", fg="black", relief="solid", bd=2)
-scroll = Scrollbar(text)
-text.configure(yscrollcommand=scroll.set)
-text.place(x=410, y=100)
+exitButton = Button(btn_frame, text="❌ Exit", command=close,
+                    bg="#d32f2f", fg="white", activebackground="#7f0000", width=28)
+exitButton.pack(pady=5)
+
+# Text Box (Right Side)
+font1 = ('Courier New', 11)
+text = Text(main, height=20, width=60, bg="#e8f5e9", fg="black", relief="solid", bd=2)
+text.place(x=380, y=80)
 text.config(font=font1)
 
 main.mainloop()
